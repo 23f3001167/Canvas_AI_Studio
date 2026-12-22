@@ -8,29 +8,30 @@ const DEMO_PASSWORD = "CanvasDemo2026!";
 
 export function AuthScreen({ onAuthenticated }: { onAuthenticated: (user: AuthUser) => void }) {
   const [mode, setMode] = useState<"login" | "signup">("login");
-  const [email, setEmail] = useState(DEMO_EMAIL);
-  const [password, setPassword] = useState(DEMO_PASSWORD);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
     const savedAccount = JSON.parse(localStorage.getItem("canvas-local-account") || "null") as { name: string; email: string; password: string } | null;
-    if (mode === "login" && email !== DEMO_EMAIL && (!savedAccount || email !== savedAccount.email || password !== savedAccount.password)) {
+    const demoMatch = normalizedEmail === DEMO_EMAIL && password === DEMO_PASSWORD;
+    const accountMatch = Boolean(savedAccount && normalizedEmail === savedAccount.email.trim().toLowerCase() && password === savedAccount.password);
+    if (mode === "login" && !demoMatch && !accountMatch) {
       setError("The email or password is incorrect.");
       return;
     }
-    if (mode === "login" && email === DEMO_EMAIL && password !== DEMO_PASSWORD && (!savedAccount || email !== savedAccount.email || password !== savedAccount.password)) {
-      setError("The email or password is incorrect.");
+    if (mode === "signup" && (!name.trim() || !normalizedEmail || password.length < 6)) {
+      setError("Enter your name, email, and a password with at least 6 characters.");
       return;
     }
-    if (mode === "signup" && (!name.trim() || password.length < 6)) {
-      setError("Enter your name and a password with at least 6 characters.");
-      return;
-    }
-    if (mode === "signup") localStorage.setItem("canvas-local-account", JSON.stringify({ name: name.trim(), email, password }));
-    const user = mode === "login" ? { name: email === DEMO_EMAIL ? "Demo creator" : (savedAccount?.name || "Canvas creator"), email } : { name: name.trim(), email };
+    if (mode === "signup") localStorage.setItem("canvas-local-account", JSON.stringify({ name: name.trim(), email: normalizedEmail, password }));
+    const user = mode === "login"
+      ? accountMatch && savedAccount ? { name: savedAccount.name || "Canvas creator", email: normalizedEmail } : { name: "Demo creator", email: DEMO_EMAIL }
+      : { name: name.trim(), email: normalizedEmail };
     localStorage.setItem("canvas-auth-user", JSON.stringify(user));
     onAuthenticated(user);
   };

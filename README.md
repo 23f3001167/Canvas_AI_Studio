@@ -6,15 +6,13 @@ Canvas is a focused, image-only creative agent: describe a visual direction in a
 
 - **Repository:** https://github.com/23f3001167/Canvas_AI_Studio
 - **Vercel deployment:** https://canvas-ai-studio-wine.vercel.app
-- **Demo video:** Optional for this assignment; not included. The end-to-end flow is available in the live app.
+- **Demo video:** Add your recorded walkthrough link before emailing the submission.
 - **Write-up:** [`docs/write-up.pdf`](docs/write-up.pdf)
-
-> Set `FAL_KEY` in Vercel's Production environment and redeploy to enable generation.
 
 ## Version 1 — shipped
 
 - Agent-style chat with streamed thinking, progress, completion, retry, and error states.
-- Image generation and editing through the server-side fal adapter.
+- Image generation and editing through the server-side fal Agent SDK alpha.
 - Only the six authorized models:
   - `fal-ai/flux/schnell`
   - `fal-ai/flux/dev`
@@ -29,7 +27,7 @@ Canvas is a focused, image-only creative agent: describe a visual direction in a
 - Saved creative skills and approval before image-edit jobs spend fal credits.
 - Local reviewer login/signup for the assignment.
 
-The supplied fal credential does not include video models, so Version 1 intentionally ships image-only. Audio and 3D are reserved for a later provider-enabled version.
+The supplied fal credential authorizes image-only Agent generation for Version 1. Audio, 3D, and video are intentionally excluded.
 
 ## Version 2 — prioritized next
 
@@ -50,7 +48,7 @@ The login is local to the app and is intended for review. Production authenticat
 
 ## Run locally
 
-Requirements: Node.js 20+ and a fal key.
+Requirements: Node.js 22.22+ and a fal key with the AGENT permission preset.
 
 ```bash
 npm install
@@ -91,4 +89,4 @@ The key stays server-side. Do not add `.env` or a real key to GitHub.
 
 ## Stack
 
-TypeScript, React, Vite, Express, `@fal-ai/client`, Zod, and local browser/server persistence.
+TypeScript, React, Vite, Express, `@fal-ai/client@1.11.0-alpha.4`, Zod, and Vercel Blob persistence.

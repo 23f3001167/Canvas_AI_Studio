@@ -1,4 +1,5 @@
-import { fal } from "@fal-ai/client";
+import { createFalClient, fal } from "@fal-ai/client";
+import type { AgentRequest } from "@fal-ai/client";
 import type { GenerationOptions } from "../src/types.js";
 
 type Output = {
@@ -46,6 +47,80 @@ async function inputFor(options: GenerationOptions, prompt: string) {
     if (options.model.startsWith("openai/gpt-image-2")) input.quality = options.quality === "draft" ? "low" : options.quality === "premium" ? "high" : "medium";
   }
   return input;
+}
+
+export const APPROVED_IMAGE_MODELS = [
+  "fal-ai/flux/schnell",
+  "fal-ai/flux/dev",
+  "google/nano-banana-2.1",
+  "openai/gpt-image-2",
+  "google/nano-banana-2.1/edit",
+  "openai/gpt-image-2/edit",
+] as const;
+
+export type AgentGenerationResult = {
+  urls: string[];
+  conversationId: string;
+  text?: string;
+};
+
+/**
+ * The primary production path. The fal Agent SDK coordinates the task,
+ * streams snapshots, and returns generated media artifacts.
+ */
+export async function generateWithAgent(
+  prompt: string,
+  options: GenerationOptions,
+  conversationId: string | undefined,
+  onProgress: (status: string, detail?: string) => void,
+  onConversation: (id: string) => void,
+) {
+  if (!process.env.FAL_KEY) throw new Error("FAL_KEY is not configured.");
+  if (!APPROVED_IMAGE_MODELS.includes(options.model as typeof APPROVED_IMAGE_MODELS[number])) {
+    throw new Error("That model is not available in image-only Version 1.");
+  }
+  const agent = createFalClient({ credentials: process.env.FAL_KEY }).agent;
+  const reference = await resolveReference(options.referenceUrl);
+  const input: AgentRequest["input"] = reference
+    ? [{ role: "user", content: [
+      { type: "input_text", text: prompt },
+      { type: "input_image", image_url: reference as string },
+    ] }]
+    : prompt;
+
+  let latest: Awaited<ReturnType<typeof agent.run>> | undefined;
+  for await (const snapshot of agent.stream({
+    ...(conversationId ? { conversation: conversationId } : {}),
+    input,
+    fal: {
+      generation_settings_overrides: {
+        preferredModels: { "text-to-image": options.model },
+        preferences: { aspect_ratio: options.aspectRatio as "1:1" | "16:9" | "9:16" | "4:3" | "3:4" },
+        reviewBeforeGenerating: false,
+      },
+    },
+  }, { timeoutMs: 240000, pollIntervalMs: 2000 })) {
+    latest = snapshot;
+    if (snapshot.fal.conversation_id) onConversation(snapshot.fal.conversation_id);
+    const operation = snapshot.output.find((item) => item.type === "fal.operation");
+    const status = snapshot.status === "completed" ? "Complete"
+      : snapshot.status === "failed" ? "Failed"
+      : snapshot.fal.phase === "queued" ? "Queued"
+      : "Rendering";
+    const detail = operation?.type === "fal.operation"
+      ? operation.progress?.message || operation.name || "The agent is creating your result."
+      : snapshot.output_text || "The agent is coordinating your image generation.";
+    onProgress(status, detail);
+  }
+  if (!latest) throw new Error("The Agent SDK returned no response.");
+  if (latest.error) throw new Error(latest.error.message);
+  const urls = latest.artifacts
+    .filter((artifact) => artifact.media_type === "image")
+    .flatMap((artifact) => artifact.files || [])
+    .map((file) => file.url)
+    .filter(Boolean);
+  if (!urls.length) throw new Error("The agent completed without returning an image.");
+  return { urls, conversationId: latest.fal.conversation_id, text: latest.output_text } satisfies AgentGenerationResult;
 }
 
 export async function generateWithFal(

@@ -13,10 +13,9 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
-    "@fal-ai/client": "^1.11.0",
+    "@fal-ai/client": "1.11.0-alpha.4",
     "@vercel/blob": "^3.0.1",
     "@vitejs/plugin-react": "^4.4.1",
-    "clsx": "^2.1.1",
     "concurrently": "^9.1.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

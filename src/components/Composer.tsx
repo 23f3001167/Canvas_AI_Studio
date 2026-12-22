@@ -46,7 +46,6 @@ export function Composer({ options, setOptions, onSubmit, busy, onSkill, attachm
         <label>Model <select value={options.model} onChange={(e) => { setOptions({ ...options, model: e.target.value }); setShowAdvanced(false); }}>{models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
         <label>Aspect <select value={options.aspectRatio} onChange={(e) => { setOptions({ ...options, aspectRatio: e.target.value }); setShowAdvanced(false); }}><option>1:1</option><option>16:9</option><option>9:16</option><option>4:3</option><option>3:4</option></select></label>
         <div className="control-hint"><Image size={15} /> Image generation and editing only in Version 1.</div>
-        <div className="capability-row"><span>More formats</span><button disabled title="Audio provider access is not enabled for this fal key">Audio <small>soon</small></button><button disabled title="3D provider access is not enabled for this fal key">3D <small>soon</small></button></div>
       </div>}
     </div>
   );

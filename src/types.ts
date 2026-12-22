@@ -1,4 +1,4 @@
-export type MediaKind = "image" | "video";
+export type MediaKind = "image";
 export type MessageRole = "user" | "assistant" | "system";
 export type RunStatus = "idle" | "thinking" | "generating" | "complete" | "error" | "approval";
 
@@ -31,6 +31,7 @@ export type ChatMessage = {
   media?: MediaAsset[];
   status?: RunStatus;
   error?: string;
+  approvalPrompt?: string;
 };
 
 export type Conversation = {
@@ -42,6 +43,7 @@ export type Conversation = {
   pinned?: boolean;
   archived?: boolean;
   projectId?: string;
+  agentConversationId?: string;
 };
 
 export type Project = { id: string; name: string; createdAt: string };
@@ -51,7 +53,6 @@ export type GenerationOptions = {
   model: string;
   aspectRatio: string;
   quality: string;
-  duration?: string;
   referenceUrl?: string;
 };
 
@@ -70,5 +71,6 @@ export type AgentEvent =
   | { type: "message"; text: string }
   | { type: "progress"; status: string; detail?: string }
   | { type: "media"; asset: MediaAsset }
+  | { type: "conversation"; id: string }
   | { type: "error"; code: string; message: string }
   | { type: "done" };
