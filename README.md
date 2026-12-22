@@ -5,11 +5,11 @@ Canvas is a focused, image-only creative agent: describe a visual direction in a
 ## Submission links
 
 - **Repository:** https://github.com/23f3001167/Canvas_AI_Studio
-- **Live Render app:** https://canvas-ai-studio.onrender.com
+- **Render deployment URL:** https://canvas-ai-studio.onrender.com *(created from the included Blueprint)*
 - **Demo video:** Optional for this assignment; not included. The end-to-end flow is available in the live app.
 - **Write-up:** [`docs/write-up.pdf`](docs/write-up.pdf)
 
-> The Render URL becomes active after the Blueprint is created from `render.yaml`. Set the `FAL_KEY` environment variable in Render; never commit the key.
+> Set the `FAL_KEY` environment variable in Render; never commit the key.
 
 ## Version 1 — shipped
 
