@@ -102,13 +102,13 @@ export default function App() {
   const deleteConversation = (conversationId: string) => setDeleteRequest(conversationId);
   const confirmDeleteConversation = async (conversationId: string, deleteAssets: boolean) => {
     const next = conversations.filter((item) => item.id !== conversationId);
+    setConversations(next);
     if (!next.length) {
       const conversation = newConversation();
       setDraftConversation(conversation);
       setActiveId(conversation.id);
     } else {
       if (draftConversation?.id === conversationId) setDraftConversation(undefined);
-      setConversations(next);
       if (activeId === conversationId) setActiveId(next[0].id);
     }
     if (deleteAssets) {

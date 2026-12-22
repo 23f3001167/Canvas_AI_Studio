@@ -12,7 +12,7 @@ function ConversationRow({ conversation, activeId, view, setView, onSelect, onDe
     setMenuId(menuId === conversation.id ? undefined : conversation.id);
   };
   return <div className={`conversation-item ${activeId === conversation.id && view === "studio" ? "active" : ""}`}>
-    <button onClick={() => { onSelect(conversation.id); setView("studio"); }}><span>{conversation.pinned && <Pin size={10} className="pinned-icon" />}{conversation.title || "Untitled creation"}</span><small>{conversation.messages.length} messages</small></button>
+    <button onClick={() => { onSelect(conversation.id); setView("studio"); }}><span>{conversation.pinned && <Pin size={10} className="pinned-icon" />}{conversation.title || "Untitled creation"}</span></button>
     <button className="conversation-menu-button" onClick={openMenu}><MoreHorizontal size={14} /></button>
     {menuId === conversation.id && <div className="conversation-menu conversation-menu-rich" style={{ position: "fixed", top: menuPosition?.top, left: menuPosition?.left }} onClick={(event) => event.stopPropagation()}>
       <button onClick={() => { onPin(conversation.id); setMenuId(undefined); }}><Pin size={13} /> {conversation.pinned ? "Unpin" : "Pin"}<kbd>P</kbd></button>
