@@ -105,6 +105,34 @@ app.delete("/api/conversations/:id", async (req, res) => {
 
 app.get("/api/assets", async (_req, res) => res.json(await db.assets.all()));
 
+app.delete("/api/assets", async (_req, res) => {
+  await db.assets.removeAll();
+  res.json({ ok: true });
+});
+
+app.get("/api/download", async (req, res) => {
+  try {
+    const rawUrl = String(req.query.url || "");
+    const url = new URL(rawUrl);
+    if (!["fal.media", "v3b.fal.media"].includes(url.hostname)) return res.status(400).send("Unsupported media host");
+    const response = await fetch(url);
+    if (!response.ok || !response.body) return res.status(502).send("Media download failed");
+    res.setHeader("Content-Type", response.headers.get("content-type") || "image/png");
+    res.setHeader("Content-Disposition", `attachment; filename="canvas-image.${url.pathname.endsWith(".jpg") || url.pathname.endsWith(".jpeg") ? "jpg" : "png"}"`);
+    res.status(response.status);
+    const reader = response.body.getReader();
+    res.on("close", () => reader.cancel().catch(() => undefined));
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      res.write(value);
+    }
+    res.end();
+  } catch {
+    res.status(400).send("Invalid media URL");
+  }
+});
+
 app.post("/api/assets/:id/favorite", async (req, res) => {
   await db.assets.toggleFavorite(req.params.id);
   res.json({ ok: true });

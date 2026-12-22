@@ -26,6 +26,7 @@ export const db = {
   assets: {
     all: () => [...store.assets].sort((a, b) => b.created_at.localeCompare(a.created_at)),
     add: (row: AssetRow) => { store.assets.push(row); persist(); },
+    removeAll: () => { store.assets = []; persist(); },
     removeForConversation: (conversationId: string) => { store.assets = store.assets.filter((asset) => asset.conversation_id !== conversationId); persist(); },
     toggleFavorite: (id: string) => {
       const item = store.assets.find((asset) => asset.id === id);

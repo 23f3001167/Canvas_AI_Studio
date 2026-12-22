@@ -33,6 +33,10 @@ export const db = {
   assets: {
     all: async () => (await all<AssetRow>("assets")).sort((a,b) => b.created_at.localeCompare(a.created_at)),
     add: (row: AssetRow) => write("assets", row),
+    removeAll: async () => {
+      const paths = (await list({ prefix: "assets/", limit: 1000 })).blobs.map((blob) => blob.pathname);
+      if (paths.length) await del(paths);
+    },
     removeForConversation: async (id: string) => {
       const paths = (await all<AssetRow>("assets")).filter(row => row.conversation_id === id).map(row => key("assets", row.id));
       if (paths.length) await del(paths);
