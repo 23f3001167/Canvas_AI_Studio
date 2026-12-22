@@ -83,10 +83,11 @@ export async function generateWithAgent(
   const reference = await resolveReference(options.referenceUrl);
   const input: AgentRequest["input"] = reference
     ? [{ role: "user", content: [
-      { type: "input_text", text: prompt },
+      { type: "input_text", text: `${prompt}\nThe user selected the approved image editing model: ${options.model}. Use that model when it supports this image-editing task.` },
       { type: "input_image", image_url: reference as string },
     ] }]
     : prompt;
+  const isEdit = options.model.endsWith("/edit");
 
   let latest: Awaited<ReturnType<typeof agent.run>> | undefined;
   for await (const snapshot of agent.stream({
@@ -94,7 +95,11 @@ export async function generateWithAgent(
     input,
     fal: {
       generation_settings_overrides: {
-        preferredModels: { "text-to-image": options.model },
+        // fal Agent classifies an input-image turn as an editing task. The
+        // /edit endpoints are not valid text-to-image pins, so let Agent
+        // select the compatible endpoint while preserving the user's choice
+        // in the instruction above.
+        ...(isEdit ? {} : { preferredModels: { "text-to-image": options.model } }),
         preferences: { aspect_ratio: options.aspectRatio as "1:1" | "16:9" | "9:16" | "4:3" | "3:4" },
         reviewBeforeGenerating: false,
       },
