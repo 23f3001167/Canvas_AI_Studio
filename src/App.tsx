@@ -36,7 +36,7 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarWidth, setSidebarWidth] = useState(() => Number(localStorage.getItem("canvas-sidebar-width")) || 260);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pendingApproval, setPendingApproval] = useState<{ messageId: string; prompt: string }>();
   const promotedDraftIds = useRef(new Set<string>());
@@ -95,6 +95,11 @@ export default function App() {
     if (!name?.trim()) return;
     setProjects((items) => [...items, { id: id("project"), name: name.trim(), createdAt: new Date().toISOString() }]);
   };
+  const renameConversation = (conversationId: string) => {
+    const conversation = conversations.find((item) => item.id === conversationId);
+    const title = window.prompt("Rename creation", conversation?.title || "Untitled creation");
+    if (title?.trim()) updateConversationMeta(conversationId, { title: title.trim() });
+  };
   const useSkill = (skill: Skill) => { setOptions((value) => ({ ...value, kind: skill.kind, model: skill.model })); setPanelOpen(false); setView("studio"); };
   const favorite = (asset: MediaAsset) => setAssets((items) => items.map((item) => item.id === asset.id ? { ...item, favorite: !item.favorite } : item));
   const resizeSidebar = (width: number) => { setSidebarWidth(width); localStorage.setItem("canvas-sidebar-width", String(width)); };
@@ -141,7 +146,7 @@ export default function App() {
   if (!user) return <AuthScreen onAuthenticated={setUser} />;
 
   return <div className={`app-shell ${darkMode ? "theme-dark" : "theme-light"}`}>
-    {sidebarOpen && <Sidebar conversations={conversations} activeId={active?.id || ""} onNew={createNew} onSelect={setActiveId} onDelete={deleteConversation} onPin={(conversationId) => updateConversationMeta(conversationId, { pinned: !conversations.find((item) => item.id === conversationId)?.pinned })} onArchive={(conversationId, archived) => updateConversationMeta(conversationId, { archived })} onMove={(conversationId, projectId) => updateConversationMeta(conversationId, { projectId })} onCreateProject={createProject} projects={projects} view={view} setView={setView} onSettings={() => setSettingsOpen(true)} width={sidebarWidth} onResize={resizeSidebar} user={user} />}
+    {sidebarOpen && <Sidebar conversations={conversations} activeId={active?.id || ""} onNew={createNew} onSelect={setActiveId} onDelete={deleteConversation} onRename={renameConversation} onLogout={logout} onPin={(conversationId) => updateConversationMeta(conversationId, { pinned: !conversations.find((item) => item.id === conversationId)?.pinned })} onArchive={(conversationId, archived) => updateConversationMeta(conversationId, { archived })} onMove={(conversationId, projectId) => updateConversationMeta(conversationId, { projectId })} onCreateProject={createProject} projects={projects} view={view} setView={setView} onSettings={() => setSettingsOpen(true)} width={sidebarWidth} onResize={resizeSidebar} user={user} />}
     <main className="main-area">
       <header className="topbar"><button className="icon-button" onClick={() => setSidebarOpen(!sidebarOpen)}>{sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}</button><div className="mobile-brand"><Sparkles size={15} /> canvas</div>{view === "studio" && <div className="topbar-workspace"><div><p className="eyebrow">Creative workspace</p><h1>{active?.title || "New creation"}</h1></div></div>}<div className="topbar-spacer" /><button className="icon-button theme-toggle" onClick={() => setDarkMode(!darkMode)} title={darkMode ? "Use light mode" : "Use dark mode"}><Moon size={17} /></button></header>
       {view === "gallery" ? <Gallery assets={assets} onFavorite={favorite} /> : view === "skills" ? <section className="page skills-page"><div className="page-head"><div><p className="eyebrow">Reusable workflows</p><h1>Skills</h1><p>Give the agent a head start with a creative recipe.</p></div></div><div className="skills-page-grid">{["brand", "product", "storyboard", "portrait"].map((key) => <button key={key} onClick={() => { setPanelOpen(true); setView("studio"); }}><Sparkles size={18} /><strong>{key[0].toUpperCase() + key.slice(1)} direction</strong><span>Open in studio →</span></button>)}</div></section> : <section className="studio">
