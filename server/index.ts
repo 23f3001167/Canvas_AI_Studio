@@ -140,6 +140,8 @@ app.get("/api/download", async (req, res) => {
 });
 
 app.post("/api/assets/:id/favorite", async (req, res) => {
+  const asset = (await db.assets.all()).find((item) => item.id === req.params.id);
+  if (!asset) return res.status(404).json({ error: "Asset not found" });
   await db.assets.toggleFavorite(req.params.id);
   res.json({ ok: true });
 });
