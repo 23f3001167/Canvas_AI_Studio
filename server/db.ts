@@ -3,7 +3,7 @@ import path from "node:path";
 import dotenv from "dotenv";
 
 dotenv.config();
-export type ConversationRow = { id: string; title: string; created_at: string; updated_at: string; messages: string };
+export type ConversationRow = { id: string; title: string; created_at: string; updated_at: string; messages: string; project_id?: string; pinned?: number; archived?: number };
 export type AssetRow = { id: string; kind: string; url: string; model: string; prompt: string; created_at: string; favorite: number; conversation_id?: string };
 type Store = { conversations: ConversationRow[]; assets: AssetRow[] };
 const databasePath = process.env.DATABASE_PATH || "./data/canvas.json";

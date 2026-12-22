@@ -35,13 +35,13 @@ app.get("/api/health", (_req, res) => res.json({ ok: true, configured: Boolean(p
 
 app.get("/api/conversations", (_req, res) => {
   const rows = db.conversations.all();
-  res.json(rows.map((row) => ({ id: row.id, title: row.title, createdAt: row.created_at, updatedAt: row.updated_at, messages: JSON.parse(row.messages) })));
+  res.json(rows.map((row) => ({ id: row.id, title: row.title, createdAt: row.created_at, updatedAt: row.updated_at, messages: JSON.parse(row.messages), projectId: row.project_id, pinned: Boolean(row.pinned), archived: Boolean(row.archived) })));
 });
 
 app.put("/api/conversations/:id", (req, res) => {
-  const body = z.object({ title: z.string(), messages: z.array(z.unknown()) }).parse(req.body);
+  const body = z.object({ title: z.string(), messages: z.array(z.unknown()), projectId: z.string().optional(), pinned: z.boolean().optional(), archived: z.boolean().optional() }).parse(req.body);
   const now = new Date().toISOString();
-  db.conversations.upsert({ id: req.params.id, title: body.title, created_at: now, updated_at: now, messages: JSON.stringify(body.messages) });
+  db.conversations.upsert({ id: req.params.id, title: body.title, created_at: now, updated_at: now, messages: JSON.stringify(body.messages), project_id: body.projectId, pinned: body.pinned ? 1 : 0, archived: body.archived ? 1 : 0 });
   res.json({ ok: true });
 });
 

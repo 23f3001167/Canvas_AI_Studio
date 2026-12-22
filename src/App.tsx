@@ -81,7 +81,7 @@ export default function App() {
     for (const conversation of conversations) {
       fetch(`/api/conversations/${conversation.id}`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: conversation.title, messages: conversation.messages }),
+        body: JSON.stringify({ title: conversation.title, messages: conversation.messages, projectId: conversation.projectId, pinned: conversation.pinned, archived: conversation.archived }),
       }).catch(() => undefined);
     }
   }, [conversations]);
@@ -107,6 +107,7 @@ export default function App() {
       setDraftConversation(conversation);
       setActiveId(conversation.id);
     } else {
+      if (draftConversation?.id === conversationId) setDraftConversation(undefined);
       setConversations(next);
       if (activeId === conversationId) setActiveId(next[0].id);
     }
