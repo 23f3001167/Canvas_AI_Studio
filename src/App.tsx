@@ -14,7 +14,7 @@ import { IMAGE_MODELS } from "./lib/catalog";
 
 function newConversation(): Conversation {
   const now = new Date().toISOString();
-  return { id: id("conversation"), title: "New creation", createdAt: now, updatedAt: now, messages: [], projectId: "inbox" };
+  return { id: id("conversation"), title: "New creation", createdAt: now, updatedAt: now, messages: [] };
 }
 
 function formatTime(value: string) { return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(value)); }
@@ -23,13 +23,10 @@ export default function App() {
   const [user, setUser] = useState<AuthUser | null>(() => {
     try { return JSON.parse(localStorage.getItem("canvas-auth-user") || "null") as AuthUser | null; } catch { return null; }
   });
-  const [conversations, setConversations] = useState<Conversation[]>(() => loadConversations());
+  const [conversations, setConversations] = useState<Conversation[]>(() => loadConversations().map((conversation) => conversation.projectId === "inbox" ? { ...conversation, projectId: undefined } : conversation));
   const [draftConversation, setDraftConversation] = useState<Conversation>();
   const [assets, setAssets] = useState<MediaAsset[]>(() => loadAssets());
-  const [projects, setProjects] = useState<Project[]>(() => {
-    const saved = loadProjects();
-    return saved.length ? saved : [{ id: "inbox", name: "Inbox", createdAt: new Date().toISOString() }];
-  });
+  const [projects, setProjects] = useState<Project[]>(() => loadProjects().filter((project) => project.id !== "inbox"));
   const [activeId, setActiveId] = useState("");
   const [view, setView] = useState("studio");
   const [busy, setBusy] = useState(false);
@@ -37,7 +34,7 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarWidth, setSidebarWidth] = useState(() => Number(localStorage.getItem("canvas-sidebar-width")) || 260);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(() => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pendingApproval, setPendingApproval] = useState<{ messageId: string; prompt: string }>();
   const [deleteRequest, setDeleteRequest] = useState<string>();
@@ -75,6 +72,11 @@ export default function App() {
       });
     }).catch(() => undefined);
   }, []);
+  useEffect(() => {
+    const conversationId = new URLSearchParams(window.location.search).get("conversation");
+    const match = conversationId && conversations.find((conversation) => conversation.id === conversationId);
+    if (match) setActiveId(match.id);
+  }, [conversations]);
   useEffect(() => {
     for (const conversation of conversations) {
       fetch(`/api/conversations/${conversation.id}`, {
