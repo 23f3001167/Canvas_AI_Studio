@@ -86,6 +86,6 @@ app.post("/api/generate", async (req, res) => {
 const clientPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "../dist");
 if (process.env.NODE_ENV === "production") {
   app.use(express.static(clientPath));
-  app.get("*", (_req, res) => res.sendFile(path.join(clientPath, "index.html")));
+  app.use((_req, res) => res.sendFile(path.join(clientPath, "index.html")));
 }
 app.listen(port, () => console.log(`Canvas server running on http://localhost:${port}`));

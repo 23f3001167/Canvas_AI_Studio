@@ -1,87 +1,96 @@
-﻿# GoStudio.ai Creative Agent
+# Canvas — GoStudio.ai Creative Agent
 
-An AI creative agent web app where users describe an image or video they want, see the agent work in a chat thread, and receive generated media.
+Canvas is a focused, image-only creative agent: describe a visual direction in a chat, watch the agent stream progress, and receive a generated or edited image in the thread.
 
-## Included product
+## Submission links
 
-This is a complete, runnable full-stack application rather than a static demo:
+- **Repository:** https://github.com/23f3001167/Canvas_AI_Studio
+- **Live Render app:** https://canvas-ai-studio.onrender.com
+- **Demo video:** Optional for this assignment; not included. The end-to-end flow is available in the live app.
+- **Write-up:** [`docs/write-up.pdf`](docs/write-up.pdf)
 
-- Agent-like streaming chat with thinking, queue, rendering, completion, retry, and error states.
-- fal image generation and editing through a server-only fal client adapter.
-- The six GoStudio-approved image models only:
+> The Render URL becomes active after the Blueprint is created from `render.yaml`. Set the `FAL_KEY` environment variable in Render; never commit the key.
+
+## Version 1 — shipped
+
+- Agent-style chat with streamed thinking, progress, completion, retry, and error states.
+- Image generation and editing through the server-side fal adapter.
+- Only the six authorized models:
   - `fal-ai/flux/schnell`
   - `fal-ai/flux/dev`
   - `google/nano-banana-2.1`
   - `openai/gpt-image-2`
   - `google/nano-banana-2.1/edit`
   - `openai/gpt-image-2/edit`
-- Model picker, aspect ratio, and image quality controls.
-- Image upload and remote URL reference inputs.
-- Saved creative skills for brand, product, portrait, and motion workflows.
-- Local login/signup flow with demo credentials for reviewers.
-- Agent approval form before image-edit jobs consume fal credits.
-- Audio and 3D capability entry points reserved for provider access in a later iteration.
-- Conversation history with local persistence and server JSON persistence.
-- Gallery with search, media filters, favorites, downloads, and full-size opening.
-- Responsive editorial studio UI with mobile navigation and light/dark appearance modes.
+- Image upload and remote image URL references.
+- Model, aspect-ratio, and quality controls.
+- Conversation history with search, pin, archive, rename, delete, sharing, and project organization.
+- Gallery with favorites, filtering, search, downloads, and full-size previews.
+- Saved creative skills and approval before image-edit jobs spend fal credits.
+- Local reviewer login/signup for the assignment.
 
-## Version 1 — completed and shipped
+The supplied fal credential does not include video models, so Version 1 intentionally ships image-only. Audio and 3D are reserved for a later provider-enabled version.
 
-Version 1 is the working product a real user can open and use:
+## Version 2 — prioritized next
 
-- A user types a natural-language request in the prompt box.
-- The server sends the request to fal and streams agent-like progress states.
-- The user receives a generated image or video in the conversation.
-- Images render in usable result cards with download actions.
-- Users can choose only the six approved image models, aspect ratio, and quality.
-- Users can attach image references or paste a remote reference URL.
-- Users can reopen local conversations, search the gallery, favorite results, and use saved creative skills.
-- The product includes loading, queue, rendering, completion, retry, and error states.
-- Reviewers can sign in with the local demo account shown on the login screen.
+1. Production authentication and per-user cloud history.
+2. Durable object storage for uploads and generated outputs.
+3. Background jobs, notifications, usage limits, and provider failover.
+4. Team workspaces and collaboration.
+5. Video, audio, 3D, and advanced editing workflows when provider access is available.
 
-## Version 2 — next features, in priority order
-
-| Priority | Feature | Why it matters to users |
-|---|---|---|
-| 1 | Authentication and per-user cloud history | Users can safely return to their projects from any device. |
-| 2 | Durable object storage for uploads and outputs | References and generated media remain available after temporary provider URLs expire. |
-| 3 | Approval forms and spend limits | Users can review expensive video jobs before fal credits are consumed. |
-| 4 | Background workers and notifications | Long-running generations continue reliably without keeping the browser open. |
-| 5 | Team workspaces and sharing | Designers, marketers, and reviewers can collaborate on the same creative work. |
-| 6 | Usage analytics, quotas, billing, and provider failover | The product becomes predictable and safe to operate at scale. |
-| 7 | Video, audio, 3D, inpainting, and multi-shot timelines | Users can complete more complex production workflows in one studio. |
-
-### Demo login
+## Reviewer access
 
 ```text
 Email: demo@gostudio.ai
 Password: CanvasDemo2026!
 ```
 
-This assignment build uses local demo authentication. Production authentication is planned for Version 2.
+The login is local to the app and is intended for review. Production authentication is a Version 2 feature.
 
-The complete one-page submission write-up is available as [`docs/write-up.pdf`](docs/write-up.pdf) and [`docs/write-up.md`](docs/write-up.md). The fal key expires on 29 December 2026, so live testing should be completed before then; the submission deadline is 31 December 2026.
+## Run locally
 
-## Planned stack
-
-- TypeScript
-- React with Vite
-- CSS with a warm editorial studio design system
-- fal JavaScript client in a small server/API boundary
-- Browser local storage plus a JSON server store for local/self-hosted deployment
-- Any Node-compatible host
-
-## Setup target
-
-Required environment variables are documented in `.env.example`. The secret fal key is server-only.
+Requirements: Node.js 20+ and a fal key.
 
 ```bash
 npm install
 copy .env.example .env
-# Add your FAL_KEY to .env
+```
+
+Add the secret to `.env`:
+
+```env
+FAL_KEY=your_server_side_key
+```
+
+Start the client and API together:
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Open http://localhost:5173.
 
-See [`docs/implementation-plan.md`](docs/implementation-plan.md) for the complete plan.
+Production build:
+
+```bash
+npm run check
+npm run build
+npm start
+```
+
+## Deploy on Render
+
+This repository includes [`render.yaml`](render.yaml). In Render:
+
+1. Create **New → Blueprint**.
+2. Connect `23f3001167/Canvas_AI_Studio`.
+3. Confirm the `canvas-ai-studio` web service.
+4. Enter `FAL_KEY` as a secret environment variable.
+5. Deploy and open `https://canvas-ai-studio.onrender.com`.
+
+The key stays server-side. Do not add `.env` or a real key to GitHub.
+
+## Stack
+
+TypeScript, React, Vite, Express, `@fal-ai/client`, Zod, and local browser/server persistence.
