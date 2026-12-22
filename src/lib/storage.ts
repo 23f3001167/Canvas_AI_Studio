@@ -1,7 +1,7 @@
 import type { Conversation, MediaAsset, Project } from "../types";
 
-const CONVERSATIONS_KEY = "canvas-conversations-v1";
-const ASSETS_KEY = "canvas-assets-v1";
+const CONVERSATIONS_KEY = "canvas-conversations-v2";
+const ASSETS_KEY = "canvas-assets-v2";
 const PROJECTS_KEY = "canvas-projects-v1";
 
 export function loadConversations(): Conversation[] {

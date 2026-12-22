@@ -107,6 +107,12 @@ app.get("/api/assets", async (_req, res) => res.json(await db.assets.all()));
 
 app.delete("/api/assets", async (_req, res) => {
   await db.assets.removeAll();
+  const conversations = await db.conversations.all();
+  for (const conversation of conversations) {
+    const messages = JSON.parse(conversation.messages) as Array<Record<string, unknown>>;
+    const cleared = messages.map((message) => ({ ...message, media: undefined }));
+    await db.conversations.upsert({ ...conversation, messages: JSON.stringify(cleared), updated_at: new Date().toISOString() });
+  }
   res.json({ ok: true });
 });
 
