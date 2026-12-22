@@ -6,7 +6,7 @@ Canvas is a focused, image-only creative agent: describe a visual direction in a
 
 - **Repository:** https://github.com/23f3001167/Canvas_AI_Studio
 - **Vercel deployment:** https://canvas-ai-studio-wine.vercel.app
-- **Demo video:** Add your recorded walkthrough link before emailing the submission.
+- **Demo video:** https://youtu.be/4TiW6799JOU
 - **Write-up:** [`docs/write-up.pdf`](docs/write-up.pdf)
 
 ## Version 1 — shipped
