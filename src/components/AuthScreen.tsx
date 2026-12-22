@@ -48,7 +48,6 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: (user: AuthUs
         {error && <div className="auth-error">{error}</div>}
         <button className="auth-submit">{mode === "login" ? "Enter Canvas" : "Create account"} <ArrowRight size={16} /></button>
       </form>
-      <small className="auth-note">This assignment build uses local authentication. Production account security and cloud sessions are planned for Version 2.</small>
     </section>
   </main>;
 }
