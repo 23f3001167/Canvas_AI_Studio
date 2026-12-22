@@ -54,6 +54,13 @@ export default function App() {
   useEffect(() => { saveAssets(assets); }, [assets]);
   useEffect(() => { saveProjects(projects); }, [projects]);
   useEffect(() => {
+    const ownership = new Map<string, string>();
+    for (const conversation of loadConversations()) {
+      for (const message of conversation.messages) {
+        for (const asset of message.media || []) ownership.set(asset.id, conversation.id);
+      }
+    }
+    setAssets((current) => current.map((asset) => asset.conversationId ? asset : { ...asset, conversationId: ownership.get(asset.id) }));
     fetch("/api/assets").then((response) => response.ok ? response.json() : []).then((serverAssets: Array<Record<string, unknown>>) => {
       if (!serverAssets.length) return;
       setAssets((current) => {
