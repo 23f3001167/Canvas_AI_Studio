@@ -19,6 +19,7 @@ export type MediaAsset = {
   prompt: string;
   createdAt: string;
   favorite?: boolean;
+  conversationId?: string;
 };
 
 export type ChatMessage = {

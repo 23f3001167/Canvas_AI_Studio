@@ -7,6 +7,7 @@ import { Sidebar } from "./components/Sidebar";
 import { SkillPanel } from "./components/SkillPanel";
 import { AuthScreen, type AuthUser } from "./components/AuthScreen";
 import { AgentFormCard } from "./components/AgentFormCard";
+import { DeleteConversationDialog } from "./components/DeleteConversationDialog";
 import { id, loadAssets, loadConversations, loadProjects, saveAssets, saveConversations, saveProjects } from "./lib/storage";
 import type { AgentEvent, Attachment, ChatMessage, Conversation, GenerationOptions, MediaAsset, Project, Skill } from "./types";
 import { IMAGE_MODELS } from "./lib/catalog";
@@ -39,6 +40,7 @@ export default function App() {
   const [darkMode, setDarkMode] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pendingApproval, setPendingApproval] = useState<{ messageId: string; prompt: string }>();
+  const [deleteRequest, setDeleteRequest] = useState<string>();
   const promotedDraftIds = useRef(new Set<string>());
   const [attachment, setAttachment] = useState<Attachment>();
   const [options, setOptions] = useState<GenerationOptions>({ kind: "image", model: IMAGE_MODELS[0].id, aspectRatio: "1:1", quality: "standard" });
@@ -59,7 +61,7 @@ export default function App() {
         for (const item of serverAssets) {
           if (!merged.some((asset) => asset.id === item.id)) merged.push({
             id: String(item.id), kind: item.kind as "image" | "video", url: String(item.url),
-            model: String(item.model), prompt: String(item.prompt), createdAt: String(item.created_at), favorite: Boolean(item.favorite),
+            model: String(item.model), prompt: String(item.prompt), createdAt: String(item.created_at), favorite: Boolean(item.favorite), conversationId: item.conversation_id ? String(item.conversation_id) : undefined,
           });
         }
         return merged.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -88,7 +90,23 @@ export default function App() {
     }
   };
   const createNew = () => { const conversation = newConversation(); setDraftConversation(conversation); setActiveId(conversation.id); setView("studio"); };
-  const deleteConversation = (conversationId: string) => { const next = conversations.filter((item) => item.id !== conversationId); if (!next.length) { const conversation = newConversation(); setDraftConversation(conversation); setActiveId(conversation.id); } else { setConversations(next); if (activeId === conversationId) setActiveId(next[0].id); } };
+  const deleteConversation = (conversationId: string) => setDeleteRequest(conversationId);
+  const confirmDeleteConversation = async (conversationId: string, deleteAssets: boolean) => {
+    const next = conversations.filter((item) => item.id !== conversationId);
+    if (!next.length) {
+      const conversation = newConversation();
+      setDraftConversation(conversation);
+      setActiveId(conversation.id);
+    } else {
+      setConversations(next);
+      if (activeId === conversationId) setActiveId(next[0].id);
+    }
+    if (deleteAssets) {
+      setAssets((items) => items.filter((asset) => asset.conversationId !== conversationId));
+    }
+    await fetch(`/api/conversations/${conversationId}?deleteAssets=${deleteAssets}`, { method: "DELETE" }).catch(() => undefined);
+    setDeleteRequest(undefined);
+  };
   const updateConversationMeta = (conversationId: string, update: Partial<Conversation>) => setConversations((items) => items.map((item) => item.id === conversationId ? { ...item, ...update } : item));
   const createProject = () => {
     const name = window.prompt("Project name");
@@ -158,6 +176,7 @@ export default function App() {
       </section>}
       {panelOpen && <SkillPanel onClose={() => setPanelOpen(false)} onUse={useSkill} />}
       {settingsOpen && <div className="settings-overlay" onClick={() => setSettingsOpen(false)}><section className="settings-panel" onClick={(event) => event.stopPropagation()}><div className="drawer-head"><div><p className="eyebrow">Workspace preferences</p><h2>Settings</h2></div><button onClick={() => setSettingsOpen(false)}><X size={18} /></button></div><div className="settings-section"><span>Appearance</span><button className="settings-choice" onClick={() => setDarkMode(!darkMode)}><span><Moon size={16} /> {darkMode ? "Dark appearance" : "Light appearance"}</span><i className={darkMode ? "toggle-on" : ""} /></button></div><div className="settings-section"><span>Generation</span><div className="settings-row"><div><strong>Image-only Version 1</strong><small>Uses the six GoStudio-approved fal models.</small></div><b>Active</b></div></div><div className="settings-section"><span>Connection</span><div className="settings-row"><div><strong>fal.ai</strong><small>Credential stays on the server.</small></div><b className="connected">Connected</b></div></div><div className="settings-actions"><button className="settings-close" onClick={() => setSettingsOpen(false)}>Done</button><button className="settings-logout" onClick={logout}>Log out</button></div></section></div>}
+      {deleteRequest && <DeleteConversationDialog onCancel={() => setDeleteRequest(undefined)} onConfirm={(deleteAssets) => confirmDeleteConversation(deleteRequest, deleteAssets)} />}
     </main>
   </div>;
 }

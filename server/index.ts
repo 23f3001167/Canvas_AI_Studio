@@ -47,6 +47,7 @@ app.put("/api/conversations/:id", (req, res) => {
 
 app.delete("/api/conversations/:id", (req, res) => {
   db.conversations.remove(req.params.id);
+  if (req.query.deleteAssets === "true") db.assets.removeForConversation(req.params.id);
   res.status(204).end();
 });
 
@@ -68,8 +69,8 @@ app.post("/api/generate", async (req, res) => {
     send(res, { type: "progress", status: "Thinking", detail: "Interpreting your creative direction." });
     const results = await generateWithFal(body.prompt, body.options, (status, detail) => send(res, { type: "progress", status, detail }));
     const assets = results.map((result, index) => {
-      const asset = { id: `${Date.now()}-${index}`, kind: result.kind, url: result.url, model: body.options.model, prompt: body.prompt, createdAt: new Date().toISOString(), favorite: false };
-      db.assets.add({ id: asset.id, kind: asset.kind, url: asset.url, model: asset.model, prompt: asset.prompt, created_at: asset.createdAt, favorite: 0 });
+      const asset = { id: `${Date.now()}-${index}`, kind: result.kind, url: result.url, model: body.options.model, prompt: body.prompt, createdAt: new Date().toISOString(), favorite: false, conversationId: body.conversationId };
+      db.assets.add({ id: asset.id, kind: asset.kind, url: asset.url, model: asset.model, prompt: asset.prompt, created_at: asset.createdAt, favorite: 0, conversation_id: asset.conversationId });
       return asset;
     });
     assets.forEach((asset) => send(res, { type: "media", asset }));
