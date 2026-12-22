@@ -5,11 +5,11 @@ Canvas is a focused, image-only creative agent: describe a visual direction in a
 ## Submission links
 
 - **Repository:** https://github.com/23f3001167/Canvas_AI_Studio
-- **Render deployment URL:** https://canvas-ai-studio.onrender.com *(created from the included Blueprint)*
+- **Vercel deployment:** https://canvas-ai-studio-wine.vercel.app
 - **Demo video:** Optional for this assignment; not included. The end-to-end flow is available in the live app.
 - **Write-up:** [`docs/write-up.pdf`](docs/write-up.pdf)
 
-> Set the `FAL_KEY` environment variable in Render; never commit the key.
+> Set `FAL_KEY` in Vercel's Production environment and redeploy to enable generation.
 
 ## Version 1 — shipped
 
@@ -79,15 +79,13 @@ npm run build
 npm start
 ```
 
-## Deploy on Render
+## Deploy on Vercel
 
-This repository includes [`render.yaml`](render.yaml). In Render:
-
-1. Create **New → Blueprint**.
-2. Connect `23f3001167/Canvas_AI_Studio`.
-3. Confirm the `canvas-ai-studio` web service.
-4. Enter `FAL_KEY` as a secret environment variable.
-5. Deploy and open `https://canvas-ai-studio.onrender.com`.
+Import the GitHub repository using the Vite preset. [`vercel.json`](vercel.json)
+builds the client and routes `/api/*` to the Express function. Connect a private
+Vercel Blob store with its read-write token for conversation and asset records.
+Add `FAL_KEY` under Settings → Environment Variables, select Production, and
+deploy `main`. Check `/api/health` for `configured: true`.
 
 The key stays server-side. Do not add `.env` or a real key to GitHub.
 
