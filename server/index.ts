@@ -2,7 +2,6 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { db } from "./db.js";
 import { generateWithFal } from "./fal.js";
@@ -83,7 +82,7 @@ app.post("/api/generate", async (req, res) => {
   }
 });
 
-const clientPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "../dist");
+const clientPath = path.join(process.cwd(), "dist");
 if (process.env.NODE_ENV === "production") {
   app.use(express.static(clientPath));
   app.use((_req, res) => res.sendFile(path.join(clientPath, "index.html")));
